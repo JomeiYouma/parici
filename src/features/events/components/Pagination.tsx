@@ -8,7 +8,7 @@ interface PaginationProps {
   onPageChange: (page: number) => void
 }
 
-/** Pagination précédent/suivant avec indicateur de position. */
+/** Previous/next pagination with a position indicator. */
 export function Pagination({ page, pageCount, onPageChange }: PaginationProps) {
   if (pageCount <= 1) return null
 

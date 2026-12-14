@@ -1,154 +1,159 @@
-# Démarche & décisions techniques
+# Approach and technical decisions
 
-> Journal des choix de conception du projet, documenté au fil de la réflexion.
-> Objectif : rendre chaque décision traçable et défendable, plutôt que subie.
+> Log of the project's design choices, written down as the thinking went along.
+> Goal: make every decision traceable and defensible rather than accidental.
 
-## 0. Cadrage
+## 0. Scope
 
-Avant d'écrire une ligne, trois arbitrages structurants ont été posés :
+Before writing a line of code, three structuring trade-offs were settled:
 
-- **Architecture** : front React pur consommant directement une API publique,
-  sans backend. Choix justifié par le périmètre (lecture seule de données ouvertes)
-  et le temps imparti — à condition de trouver une API compatible CORS et sans clé.
-- **Axes de qualité visés** : qualité du code & architecture front, design / UX,
-  et chaîne CI/CD.
-- **Périmètre** : MVP volontairement resserré, priorisé, assumant qu'il ne sera
-  pas terminé — l'important est la cohérence des choix.
+- **Architecture**: a pure React front end consuming a public API directly,
+  with no backend. Justified by the scope (read-only open data) and the time
+  available, provided a CORS-compatible API with no key could be found.
+- **Quality focus**: code quality and front-end architecture, design / UX, and
+  the CI/CD pipeline.
+- **Scope**: a deliberately narrow, prioritised MVP, accepting that it will not
+  be finished; what matters is the consistency of the choices.
 
-## 1. Données & stockage
+## 1. Data and storage
 
-**Décision : source unique = « Que faire à Paris ? » (API Explore v2.1 Opendatasoft).**
+**Decision: single source = "Que faire à Paris ?" (Opendatasoft Explore v2.1 API).**
 
-La compatibilité de l'API avec une architecture front pur a été vérifiée comme
-prérequis : accès cross-domain via CORS, aucune clé d'API requise, méthode GET,
-réponses JSON, langage de requête ODSQL pour le filtrage et les facettes. Ces
-propriétés rendent un backend / proxy inutile.
+The API's fit with a front-end-only architecture was checked as a
+prerequisite: cross-domain access through CORS, no API key, GET method, JSON
+responses, and the ODSQL query language for filtering and facets. These
+properties make a backend or proxy unnecessary.
 
-**Réserve empirique assumée.** En inspectant le jeu de données (~3 300 records),
-deux limites ont été identifiées et traitées :
+**Known empirical caveats.** Inspecting the dataset (~3,300 records) revealed
+two limits, both handled:
 
-- Les champs `date_start` / `date_end` sont **fréquemment `null`**. Un filtre
-  « événements à venir » strict viderait la liste : on trie donc par défaut sur
-  `updated_at desc` (fraîcheur éditoriale) et le libellé de date privilégie le
-  champ `date_description` fourni par la source.
-- Le jeu couvre le **Grand Paris** (certains `address_zipcode` valent `75000`) et
-  certaines coordonnées valent `0,0` (valeur « vide ») : le mapper écarte ces
-  coordonnées et ne déduit l'arrondissement que pour `75001`–`75020`.
+- The `date_start` / `date_end` fields are **often `null`**. A strict
+  "upcoming events" filter would empty the list, so the default sort is
+  `updated_at desc` (editorial freshness) and the date label prefers the
+  `date_description` field provided by the source.
+- The dataset covers **Greater Paris** (some `address_zipcode` values are
+  `75000`) and some coordinates are `0,0` (an "empty" value): the mapper drops
+  those coordinates and only derives the arrondissement for `75001`–`75020`.
 
-**Décision : pas de base de données.** Les données étant en lecture seule et
-maintenues à la source, le « stockage » se résume à :
-- un **cache client** géré par TanStack Query (dédup, stale-while-revalidate, retry) ;
-- les **favoris** en `localStorage` (préférence locale, sans compte utilisateur).
+**Decision: no database.** Since the data is read-only and maintained at the
+source, "storage" comes down to:
+- a **client cache** managed by TanStack Query (dedup, stale-while-revalidate, retry);
+- **favorites** in `localStorage` (a local preference, no user account).
 
-**Décision : couche d'adaptation (mapper) `apiEvent -> DomainEvent`.** L'open data
-est hétérogène ; isoler le domaine derrière un mapper typé évite de coupler l'UI à
-une source instable. Un seul point à modifier si le schéma source change.
+**Decision: an adapter layer (mapper) `apiEvent -> DomainEvent`.** Open data is
+heterogeneous; isolating the domain behind a typed mapper avoids coupling the UI
+to an unstable source. A single place to change if the source schema changes.
 
-## 2. Architecture front
+## 2. Front-end architecture
 
-**Décision : l'URL est la source de vérité de l'état.** Recherche et filtres vivent
-dans les `searchParams` (React Router), pas dans un state React global.
-Conséquences directes : recherche partageable par simple lien, état persistant au
-refresh, navigation « précédent / suivant » gratuite.
+**Decision: the URL is the source of truth for state.** Search and filters live
+in the `searchParams` (React Router), not in global React state. Direct
+consequences: a search can be shared with a plain link, the state survives a
+refresh, and back / forward navigation comes for free.
 
-**Flux retenu** (action → effet → rendu) :
-saisie/​filtre → debounce 300 ms → `setSearchParams` → `useEvents` construit la
-requête ODSQL et la clé de cache → TanStack Query sert le cache ou `fetch` →
-mapper normalise → `EventList` rend avec états `loading / error / empty` explicites.
+**Chosen flow** (action → effect → render):
+input/filter → 300 ms debounce → `setSearchParams` → `useEvents` builds the
+ODSQL query and the cache key → TanStack Query serves the cache or `fetch`es →
+the mapper normalises → `EventList` renders with explicit
+`loading / error / empty` states.
 
-**Décision : favoris en flux séparé.** `toggleFavorite` écrit dans un store Zustand
-persisté, avec optimistic update pour une réactivité immédiate. Aucun appel réseau.
+**Decision: favorites as a separate flow.** `toggleFavorite` writes to a
+persisted Zustand store, with an optimistic update for immediate feedback. No
+network call.
 
-**Organisation** feature-based (`features/events`, `features/favorites`, `shared/ui`,
-`shared/lib`, `app`) pour garder un découpage net API / domaine / UI.
+**Feature-based layout** (`features/events`, `features/favorites`, `shared/ui`,
+`shared/lib`, `app`) to keep a clean API / domain / UI split.
 
-## 3. Identité visuelle
+## 3. Visual identity
 
-La direction a d'abord été cadrée par un parti-pris éditorial (esprit affiche
-culturelle parisienne : fond papier, contraste serif/sans, un accent vif unique),
-puis figée sur la palette **« Summer Sorbet »**, mieux adaptée à la tonalité
-festive d'une appli d'événements.
+The direction was first framed by an editorial stance (the spirit of a Parisian
+cultural poster: paper background, serif/sans contrast, a single vivid accent),
+then settled on the **"Summer Sorbet"** palette, better suited to the festive
+tone of an events app.
 
-**Décision : attribuer un rôle unique à chaque couleur** (cinq teintes vives non
-maîtrisées = bruit visuel) :
-- Regal Navy `#083d77` → texte ;
-- Beige `#ebebd3` → fond ;
-- Magenta Bloom `#da4167` → accent / CTA / favori ;
-- Coral Glow `#f78764` → tags de catégorie, survols ;
-- Royal Gold `#f4d35e` → highlights (badge « Gratuit », mises en avant).
+**Decision: give each colour a single role** (five uncontrolled vivid hues =
+visual noise):
+- Regal Navy `#083d77` → text;
+- Beige `#ebebd3` → background;
+- Magenta Bloom `#da4167` → accent / CTA / favorite;
+- Coral Glow `#f78764` → category tags, hovers;
+- Royal Gold `#f4d35e` → highlights ("Gratuit" badge, featured items).
 
-**Décision : règles de contraste intégrées au design system** (a11y) :
-- magenta + texte blanc réservé au gros texte (≥ 16 px / 500), sinon magenta foncé
-  `#c5395c` ;
-- gold et coral → toujours du texte navy, jamais blanc.
+**Decision: contrast rules built into the design system** (a11y):
+- magenta with white text only for large text (≥ 16 px / 500), otherwise dark
+  magenta `#c5395c`;
+- gold and coral always take navy text, never white.
 
-**Typographie :** Fraunces (titres) + Inter (UI/texte) — le contraste serif/sans
-porte l'identité.
+**Typography:** Fraunces (headings) + Inter (UI/body); the serif/sans contrast
+carries the identity.
 
 ## 4. Landing / hero
 
-**Décision : hero plein écran avec parallax multi-plans piloté au scroll, via Motion
-(`useScroll` + `useTransform`)** plutôt qu'une librairie parallax dédiée — une seule
-dépendance, déjà présente pour les micro-interactions, et transforms GPU.
+**Decision: a full-screen hero with scroll-driven multi-layer parallax, built
+with Motion (`useScroll` + `useTransform`)** rather than a dedicated parallax
+library: a single dependency, already used for micro-interactions, and GPU
+transforms.
 
-Trois contraintes traitées dès la conception :
-- **Performance** : animation limitée à `transform` / `opacity` ; `background-attachment:
-  fixed` écarté (saccadé / désactivé sur mobile).
-- **Accessibilité** : parallax sous `prefers-reduced-motion`, repli hero statique.
-- **LCP / SEO** : reste de la page en `loading="lazy"`, images dimensionnées
-  (anti-CLS). Le plan arrière du hero est composé de dégradés/halos (aucun asset
-  binaire lourd à charger), de sorte que le LCP reste le titre, rendu instantané.
+Three constraints handled from the start:
+- **Performance**: animation limited to `transform` / `opacity`;
+  `background-attachment: fixed` ruled out (janky / disabled on mobile).
+- **Accessibility**: parallax respects `prefers-reduced-motion`, with a static
+  hero fallback.
+- **LCP / SEO**: the rest of the page uses `loading="lazy"` and sized images
+  (no layout shift). The hero's back layer is made of gradients/halos (no heavy
+  binary asset to load), so the LCP element stays the title, rendered instantly.
 
-Alternative identifiée mais écartée pour ce projet : les animations CSS *scroll-driven*
-(`animation-timeline: scroll()`), élégantes mais au support encore incomplet (Firefox
-derrière un flag) ; réservées à un usage purement cosmétique en *progressive
-enhancement*.
+Alternative considered but set aside for this project: CSS *scroll-driven*
+animations (`animation-timeline: scroll()`), elegant but with incomplete support
+(Firefox behind a flag); kept for purely cosmetic *progressive enhancement*.
 
-## 5. Outillage UI
+## 5. UI tooling
 
-**Décision : socle shadcn/ui (Radix, accessible, code possédé) + Motion pour 2–3
-micro-interactions ciblées + au plus un effet de texte sur le hero.**
+**Decision: a shadcn/ui base (Radix, accessible, code owned in the repo) +
+Motion for 2–3 targeted micro-interactions + at most one text effect on the
+hero.**
 
-Les kits d'animation lourds ont été écartés : surcoût de bundle, risques perf/a11y,
-et surtout des comportements difficiles à justifier. La sobriété maîtrisée a été
-préférée à l'accumulation d'effets.
+Heavy animation kits were ruled out: bundle cost, perf/a11y risks, and above all
+behaviour that is hard to justify. Controlled restraint was preferred over
+piling up effects.
 
-**Sélecteurs natifs plutôt que custom.** Pour les filtres (catégorie,
-arrondissement), un `<select>` natif stylé a été préféré à un composant sur-mesure :
-meilleure ergonomie tactile (picker natif mobile) et accessibilité clavier gratuite.
+**Native selects rather than custom ones.** For the filters (category,
+arrondissement), a styled native `<select>` was preferred to a bespoke
+component: better touch ergonomics (native mobile picker) and free keyboard
+accessibility.
 
-## 6. Mobile & responsive
+## 6. Mobile and responsive
 
-**Décision : conception mobile-first.** L'usage d'une appli de sorties est
-majoritairement mobile. La grille passe de 1 → 2 → 3 colonnes ; la barre de filtres
-devient un **bottom-sheet** (feuille ancrée en bas) déclenché par un bouton
-« Filtres » avec compteur ; les cibles tactiles font au moins 44 px de haut.
+**Decision: mobile-first design.** An outings app is mostly used on mobile. The
+grid goes from 1 → 2 → 3 columns; the filter bar becomes a **bottom sheet**
+opened by a "Filtres" button with a counter; touch targets are at least 44 px
+tall.
 
-## 7. Déploiement
+## 7. Deployment
 
-**Décision : chaîne CI/CD via GitHub Actions + Vercel.**
-- CI à chaque push / PR : installation (`npm ci`), lint, typecheck, tests, build.
-- CD : Vercel branché sur le dépôt Git déploie automatiquement chaque `main`
-  (production) et chaque PR (preview). Aucun secret à gérer côté Actions.
+**Decision: a CI/CD pipeline with GitHub Actions + Vercel.**
+- CI on every push / PR: install (`npm ci`), lint, typecheck, tests, build.
+- CD: Vercel, connected to the Git repository, automatically deploys every
+  `main` (production) and every PR (preview). No secret to manage in Actions.
 
-**Décision : Dockerfile multi-stage** (build Node → runtime Nginx) maintenu dans le
-repo, même avec une cible de prod statique, pour disposer d'un artefact conteneurisé
-reproductible et démontrer la maîtrise de la chaîne.
+**Decision: a multi-stage Dockerfile** (Node build → Nginx runtime) kept in the
+repo, even with a static production target, to have a reproducible container
+artefact and show command of the whole chain.
 
-**Décision : une fonction serverless pour la recherche par IA (entorse assumée).**
-L'app reste « front pur » à une exception près : une fonction serverless Vercel
-(`/api/ai-search`) qui traduit une envie en langage naturel en *filtres* via un LLM.
-Justification : une clé d'API ne peut pas vivre dans un front statique (vol immédiat),
-il faut donc un proxy minimal côté serveur. Le LLM n'invente aucun événement (il
-produit des filtres, bornés côté serveur), et la fonctionnalité **dégrade
-proprement** sans clé — le déploiement par défaut reste sans secret.
+**Decision: one serverless function for AI search (a deliberate exception).**
+The app stays "front end only" with one exception: a Vercel serverless function
+(`/api/ai-search`) that turns a plain-language wish into *filters* through an
+LLM. Rationale: an API key cannot live in a static front end (it would be stolen
+immediately), so a minimal server-side proxy is needed. The LLM invents no
+event (it produces filters, clamped on the server), and the feature **degrades
+gracefully** without a key; the default deployment needs no secret.
 
-## 8. Ce qui resterait à faire
+## 8. What is left to do
 
-- Vue carte (Leaflet) et partage d'URL enrichi.
-- Tests étendus au-delà du mapper, des filtres et du store.
-- Migration vers un rendu SSG/SSR si le SEO devenait un enjeu réel.
+- Map view (Leaflet) and richer URL sharing.
+- Tests beyond the mapper, the filters and the store.
+- Move to SSG/SSR rendering if SEO became a real concern.
 
-> _Note d'implémentation :_ les méta dynamiques (titre / description par page) sont
-> gérées par un petit hook maison (`Seo`) plutôt qu'une librairie dédiée — une
-> dépendance en moins, et une compatibilité React 19 immédiate.
+> _Implementation note:_ dynamic meta tags (title / description per page) are
+> handled by a small in-house hook (`Seo`) rather than a dedicated library: one
+> dependency fewer, and immediate React 19 compatibility.

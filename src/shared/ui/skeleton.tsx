@@ -2,7 +2,7 @@ import * as React from 'react'
 
 import { cn } from '@/shared/lib/utils'
 
-/** Bloc de chargement (shimmer). Animation coupée si prefers-reduced-motion. */
+/** Loading block (shimmer). Animation off under prefers-reduced-motion. */
 export function Skeleton({
   className,
   ...props

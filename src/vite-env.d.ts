@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 
 interface ImportMetaEnv {
-  /** Désactive l'UI de recherche IA si "false". */
+  /** Disables the AI search UI when "false". */
   readonly VITE_AI_ENABLED?: string
 }
 

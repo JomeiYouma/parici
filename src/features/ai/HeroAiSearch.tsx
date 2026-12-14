@@ -9,10 +9,10 @@ import { applyFilters } from '@/features/events/filters'
 import { isAiEnabled, requestAiFilters } from './aiSearch'
 
 /**
- * Recherche par envie, intégrée sobrement dans le hero (remplace le badge).
- * Le LLM traduit l'envie en filtres ; sans clé (ou en cas d'erreur), on dégrade
- * proprement en recherche par mot-clé. Dans tous les cas l'utilisateur obtient
- * des résultats et est amené vers la liste.
+ * Search by wish, embedded discreetly in the hero (replaces the badge).
+ * The LLM turns the wish into filters; without a key (or on error) it falls
+ * back to a keyword search. Either way the user gets results and is taken to
+ * the list.
  */
 export function HeroAiSearch() {
   const [, setSearchParams] = useSearchParams()
@@ -20,7 +20,7 @@ export function HeroAiSearch() {
   const [loading, setLoading] = useState(false)
   const [hint, setHint] = useState<string | null>(null)
 
-  // La notif se ferme toute seule après quelques secondes.
+  // The notification closes by itself after a few seconds.
   useEffect(() => {
     if (!hint) return
     const timer = setTimeout(() => setHint(null), 6000)
@@ -83,7 +83,7 @@ export function HeroAiSearch() {
           maxLength={400}
           className="h-12 w-full rounded-full border border-surface-border bg-surface/85 pl-12 pr-14 text-base text-navy shadow-sm backdrop-blur outline-none transition-colors placeholder:text-ink-muted focus:border-magenta focus-visible:outline-2 focus-visible:outline-magenta"
         />
-        {/* Après l'input dans le DOM (et z-10) pour passer AU-DESSUS de son fond */}
+        {/* After the input in the DOM (and z-10) so it sits ABOVE the input background */}
         <Sparkles
           className="pointer-events-none absolute left-4 top-1/2 z-10 size-5 -translate-y-1/2 fill-magenta text-magenta"
           aria-hidden

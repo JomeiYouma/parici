@@ -1,4 +1,4 @@
-/** Ancre de la section liste + scroll fluide vers elle (CTA, recherche). */
+/** Anchor of the list section + smooth scroll to it (CTA, search). */
 export const EVENTS_ANCHOR = 'events'
 
 export function scrollToEvents(smooth = true) {

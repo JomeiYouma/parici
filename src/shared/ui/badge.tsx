@@ -4,10 +4,10 @@ import * as React from 'react'
 import { cn } from '@/shared/lib/utils'
 
 /**
- * Badge / tag. Rôles couleur (cf. docs/DEMARCHE.md §3) :
- * - `category` : coral, texte navy.
- * - `free` : gold, texte navy — badge « Gratuit ».
- * - `neutral` : surface discrète pour métadonnées (lieu, date…).
+ * Badge / tag. Colour roles (see docs/DEMARCHE.md §3):
+ * - `category`: coral, navy text.
+ * - `free`: gold, navy text ("Gratuit" badge).
+ * - `neutral`: subtle surface for metadata (venue, date…).
  */
 const badgeVariants = cva(
   'inline-flex items-center gap-1 rounded-full font-medium leading-none',
@@ -32,11 +32,15 @@ const badgeVariants = cva(
 )
 
 export interface BadgeProps
-  extends React.HTMLAttributes<HTMLSpanElement>,
+  extends
+    React.HTMLAttributes<HTMLSpanElement>,
     VariantProps<typeof badgeVariants> {}
 
 export function Badge({ className, variant, size, ...props }: BadgeProps) {
   return (
-    <span className={cn(badgeVariants({ variant, size }), className)} {...props} />
+    <span
+      className={cn(badgeVariants({ variant, size }), className)}
+      {...props}
+    />
   )
 }

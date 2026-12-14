@@ -2,7 +2,7 @@ import { ArrowLeft } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 
-/** Gabarit commun aux pages légales : titre, date de mise à jour et prose. */
+/** Shared template for the legal pages: title, last-updated date and prose. */
 export function LegalArticle({
   title,
   updated,
@@ -36,7 +36,7 @@ export function LegalArticle({
   )
 }
 
-/** Sous-titre de section dans une page légale. */
+/** Section subheading in a legal page. */
 export function LegalSection({
   heading,
   children,
@@ -46,7 +46,9 @@ export function LegalSection({
 }) {
   return (
     <section className="space-y-2">
-      <h2 className="font-display text-xl font-semibold text-navy">{heading}</h2>
+      <h2 className="font-display text-xl font-semibold text-navy">
+        {heading}
+      </h2>
       {children}
     </section>
   )

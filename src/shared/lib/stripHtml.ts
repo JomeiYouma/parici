@@ -1,7 +1,7 @@
 /**
- * Retire les balises HTML mais préserve la STRUCTURE : les `<br>` et les
- * fermetures de blocs deviennent des sauts de ligne (les textes open data
- * séparent leurs lignes par des `<br />`). À afficher en `whitespace-pre-line`.
+ * Strips HTML tags but keeps the STRUCTURE: `<br>` and closing block tags
+ * become line breaks (the open data texts separate their lines with `<br />`).
+ * Render with `whitespace-pre-line`.
  */
 export function stripHtml(html: string | null): string {
   if (!html) return ''
@@ -15,8 +15,8 @@ export function stripHtml(html: string | null): string {
     .replace(/&gt;/g, '>')
     .replace(/&#39;|&rsquo;/g, '’')
     .replace(/&quot;/g, '"')
-    .replace(/[^\S\n]+/g, ' ') // espaces/tabs → 1 espace, mais garde les \n
-    .replace(/ *\n */g, '\n') // retire les espaces autour des sauts de ligne
-    .replace(/\n{3,}/g, '\n\n') // au plus 2 sauts consécutifs
+    .replace(/[^\S\n]+/g, ' ') // spaces/tabs → 1 space, but keep \n
+    .replace(/ *\n */g, '\n') // remove spaces around line breaks
+    .replace(/\n{3,}/g, '\n\n') // at most 2 consecutive breaks
     .trim()
 }

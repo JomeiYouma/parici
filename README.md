@@ -1,182 +1,183 @@
-<div align="center">
+# Parici
 
-# Parici ?
+Single-page web app for finding concerts, exhibitions, shows and outings in
+Paris, powered by the City of Paris open data events calendar.
 
-**Sortir à Paris, c’est par ici.**
-
-Une application web single-page pour trouver facilement concerts, expositions,
-spectacles et sorties à Paris — propulsée par l’agenda open data de la Ville de Paris.
-
-**[parici-murex.vercel.app](https://parici-murex.vercel.app)**
+**Live site:** https://parici-murex.vercel.app
 
 [![CI](https://github.com/JomeiYouma/parici/actions/workflows/ci.yml/badge.svg)](https://github.com/JomeiYouma/parici/actions/workflows/ci.yml)
 
-</div>
+The interface is in French.
 
----
+## Features
 
-## ✨ Fonctionnalités
+- **Instant search** (300 ms debounce) on title and description.
+- **Filters** by category, price (free / paid) and arrondissement.
+- **The URL is the source of truth**: every search can be shared, survives a
+  refresh and works with the browser's back / forward buttons.
+- **Favorites** stored locally (no account), with optimistic updates.
+- **Event detail page** (`/event/:id`) with accessibility information.
+- **AI search** *(optional)*: describe what you feel like doing in plain
+  language and an LLM turns it into **filters**; the events shown are always
+  real data.
+- **Animated hero**: an Eiffel Tower (real SVG) breaks apart on scroll,
+  disabled under `prefers-reduced-motion`.
+- **Mobile first**: fluid grid, filters in a bottom sheet, touch targets of at
+  least 44 px.
+- **Accessibility**: Radix primitives, keyboard navigation, AA contrast.
+- **Legal pages**: legal notice and privacy policy.
 
-- 🔎 **Recherche instantanée** (debounce 300 ms) sur le titre et la description.
-- 🎛️ **Filtres** par catégorie, tarif (gratuit / payant) et arrondissement.
-- 🔗 **L’URL est la source de vérité** : toute recherche est partageable, persiste
-  au rafraîchissement et fonctionne avec les boutons précédent / suivant.
-- ❤️ **Favoris** enregistrés localement (sans compte), avec mise à jour optimiste.
-- 📄 **Page détail** par événement (`/event/:id`), avec infos d’accessibilité.
-- 🤖 **Recherche par IA** *(optionnelle)* : décrivez votre envie en langage
-  naturel, un LLM la traduit en **filtres** — la donnée affichée reste 100 % réelle.
-- 🗼 **Hero animé** : une Tour Eiffel (vrai SVG) se déconstruit au scroll, désactivé
-  sous `prefers-reduced-motion`.
-- 📱 **Mobile-first** : grille fluide, filtres en bottom-sheet, cibles tactiles ≥ 44 px.
-- ♿ **Accessibilité** : primitives Radix, navigation clavier, contrastes AA.
-- ⚖️ **Pages légales** : mentions légales + politique de confidentialité.
+## Stack
 
-## 🧱 Stack
+| Area              | Choice                                                         |
+| ----------------- | -------------------------------------------------------------- |
+| Build / language  | [Vite](https://vite.dev) · React 19 · TypeScript (`strict`)    |
+| Data              | [TanStack Query](https://tanstack.com/query) (cache, retry)    |
+| Routing / state   | [React Router](https://reactrouter.com) v7 (URL = source of truth) |
+| Favorites         | [Zustand](https://zustand.docs.pmnd.rs) (persisted to localStorage) |
+| UI                | [Tailwind CSS v4](https://tailwindcss.com) · Radix primitives kept in the repo |
+| Animation         | [Motion](https://motion.dev)                                   |
+| Tests             | [Vitest](https://vitest.dev) · Testing Library                 |
 
-| Domaine        | Choix                                                        |
-| -------------- | ----------------------------------------------------------- |
-| Build / langage | [Vite](https://vite.dev) · React 19 · TypeScript (`strict`) |
-| Données        | [TanStack Query](https://tanstack.com/query) (cache, retry) |
-| Routing / état | [React Router](https://reactrouter.com) v7 (URL = source de vérité) |
-| Favoris        | [Zustand](https://zustand.docs.pmnd.rs) (persisté localStorage) |
-| UI             | [Tailwind CSS v4](https://tailwindcss.com) · primitives Radix possédées |
-| Animations     | [Motion](https://motion.dev)                                |
-| Tests          | [Vitest](https://vitest.dev) · Testing Library              |
+## Data source
 
-## 📡 Source de données
+[**"Que faire à Paris ?"**](https://opendata.paris.fr/explore/dataset/que-faire-a-paris-/),
+the City of Paris participatory events calendar, served by the Opendatasoft
+Explore v2.1 API (CORS enabled, **no key required**, GET/JSON, ODSQL queries).
 
-[**« Que faire à Paris ? »**](https://opendata.paris.fr/explore/dataset/que-faire-a-paris-/)
-— agenda participatif de la Ville de Paris, exposé via l’API Explore v2.1
-d’Opendatasoft (CORS activé, **aucune clé requise**, GET/JSON, requêtes ODSQL).
+Components **never** consume the raw API response: an adapter layer (`mapper`)
+turns `apiEvent` into `DomainEvent`. It is the project's anti-corruption layer,
+the single place to change if the City renames a field.
 
-> La réponse brute de l’API n’est **jamais** consommée directement par les
-> composants : une couche d’adaptation (`mapper`) traduit `apiEvent → DomainEvent`.
-> C’est l’*anti-corruption layer* du projet — un seul point à modifier si la Ville
-> renomme un champ.
+## Architecture and data flow
 
-## 🏗️ Architecture & flux de données
-
-Organisation **feature-based** :
+**Feature-based** layout:
 
 ```
-api/                    fonction serverless Vercel (recherche IA, optionnelle)
+api/                    Vercel serverless function (AI search, optional)
 src/
 ├─ app/                 providers (QueryClient, Router), layout, routing, Seo
 ├─ features/
-│  ├─ events/           api · mapper · types · hooks · filtres · composants (dont Hero)
-│  ├─ favorites/        store Zustand persisté + bouton favori
-│  └─ ai/               client + champ de recherche IA (traduction envie → filtres)
-├─ pages/               Home, EventDetail, Favorites, légal, NotFound
+│  ├─ events/           api · mapper · types · hooks · filters · components (incl. Hero)
+│  ├─ favorites/        persisted Zustand store + favorite button
+│  └─ ai/               client + AI search field (wish → filters)
+├─ pages/               Home, EventDetail, Favorites, legal pages, NotFound
 ├─ shared/
 │  ├─ ui/               design system (Button, Badge, Dialog, Select…)
-│  └─ lib/              client HTTP, stripHtml, utils, hooks transverses
-└─ test/                setup Vitest
+│  └─ lib/              HTTP client, stripHtml, utils, shared hooks
+└─ test/                Vitest setup
 ```
 
-Flux d’une recherche / d’un filtre :
+Flow of a search or filter change:
 
 ```
-saisie / filtre
-   └─▶ debounce 300 ms
-        └─▶ setSearchParams  (l’URL devient la source de vérité)
-             └─▶ useEvents lit les params → construit la requête ODSQL + la clé de cache
-                  └─▶ TanStack Query  (cache stale-while-revalidate, retry, dédup)
+input / filter
+   └─▶ 300 ms debounce
+        └─▶ setSearchParams  (the URL becomes the source of truth)
+             └─▶ useEvents reads the params → builds the ODSQL query + cache key
+                  └─▶ TanStack Query  (stale-while-revalidate cache, retry, dedup)
                        └─▶ mapper  apiEvent → DomainEvent
-                            └─▶ EventList  (états explicites : skeleton / error / empty)
+                            └─▶ EventList  (explicit states: skeleton / error / empty)
 ```
 
-Les **favoris** suivent un flux séparé, sans réseau : `toggle(event)` écrit dans le
-store Zustand (persisté en `localStorage`) de façon synchrone — l’UI réagit
-immédiatement.
+**Favorites** follow a separate flow with no network: `toggle(event)` writes
+synchronously to the Zustand store (persisted to `localStorage`), so the UI
+reacts immediately.
 
-## 🚀 Démarrage
+## Run locally
 
-Prérequis : **Node ≥ 20**.
+Requires **Node ≥ 20**.
 
 ```bash
-npm install      # installe les dépendances
-npm run dev      # serveur de dev (http://localhost:5173)
+npm install      # install dependencies
+npm run dev      # development server (http://localhost:5173)
 ```
 
-### Scripts disponibles
+| Script                 | Purpose                                      |
+| ---------------------- | -------------------------------------------- |
+| `npm run dev`          | Development server (HMR)                     |
+| `npm run build`        | Typecheck + production build in `dist/`      |
+| `npm run preview`      | Serve the production build locally          |
+| `npm run lint`         | ESLint                                       |
+| `npm run typecheck`    | Type checking (no emit)                      |
+| `npm run test`         | Tests in watch mode                          |
+| `npm run test:run`     | Tests once (used in CI)                      |
+| `npm run format`       | Format with Prettier                         |
+| `npm run format:check` | Check formatting with Prettier               |
 
-| Script               | Rôle                                            |
-| -------------------- | ----------------------------------------------- |
-| `npm run dev`        | Serveur de développement (HMR)                  |
-| `npm run build`      | Typecheck + build de production dans `dist/`    |
-| `npm run preview`    | Sert le build de production en local            |
-| `npm run lint`       | ESLint                                          |
-| `npm run typecheck`  | Vérification des types (sans émission)          |
-| `npm run test`       | Tests en mode watch                             |
-| `npm run test:run`   | Tests une fois (utilisé en CI)                  |
-| `npm run format`     | Formatage Prettier                              |
+## Tests
 
-## ✅ Tests
+Focused on the critical logic (pure, no network):
 
-Tests ciblés sur la logique critique (pure, sans réseau) :
-
-- `mapper.test.ts` — la couche anti-corruption (nettoyage HTML, arrondissement,
-  géo `0,0`, tags, gratuité).
-- `filters.test.ts` — parsing / sérialisation des filtres dans l’URL.
-- `api.test.ts` — construction de la clause ODSQL `where`.
-- `store.test.ts` — toggle des favoris.
+- `mapper.test.ts`: the anti-corruption layer (HTML cleanup, arrondissement,
+  `0,0` coordinates, tags, free events).
+- `filters.test.ts`: parsing / serialising the filters in the URL.
+- `api.test.ts`: building the ODSQL `where` clause.
+- `store.test.ts`: toggling favorites.
 
 ```bash
 npm run test:run
 ```
 
-## 🔄 Intégration continue
+## Continuous integration
 
-La [CI GitHub Actions](.github/workflows/ci.yml) s’exécute à chaque push / PR sur
-`main` : `npm ci` → **lint** → **typecheck** → **tests** → **build**.
+[GitHub Actions CI](.github/workflows/ci.yml) runs on every push and pull
+request to `main`: `npm ci` → **lint** → **typecheck** → **tests** → **build**.
 
-## ☁️ Déploiement
+## Deployment
 
-### Vercel (cible de production)
+### Vercel (production)
 
-L’application est déployée sur **Vercel**, branché sur le dépôt Git : `main` part en
-production et chaque PR obtient une URL de preview. Le *rewrite* SPA nécessaire à
-`/event/:id` est fourni par [`vercel.json`](./vercel.json). La CI valide le code,
-l’intégration Git de Vercel assure la livraison (aucun secret à gérer).
+The app is deployed on **Vercel** through its Git integration: `main` goes to
+production and every pull request gets a preview URL. The SPA rewrite needed
+for `/event/:id` lives in [`vercel.json`](./vercel.json). CI validates the
+code, Vercel's Git integration handles delivery (no secret to manage).
 
-### Docker (artefact statique Nginx)
+### Docker (static Nginx image)
 
-Un [`Dockerfile`](./Dockerfile) multi-stage (build Node → runtime Nginx) est fourni :
+A multi-stage [`Dockerfile`](./Dockerfile) (Node build → Nginx runtime) is
+included:
 
 ```bash
 docker build -t parici .
 docker run --rm -p 8080:80 parici   # http://localhost:8080
 ```
 
-## 🤖 Recherche par IA (optionnelle)
+## AI search (optional)
 
-Une fonction serverless [`api/ai-search.ts`](./api/ai-search.ts) traduit une envie
-en langage naturel (« un concert gratuit ce week-end ») en **filtres structurés**,
-ensuite appliqués à la vraie API Paris. Le LLM **n’invente aucun événement** : il ne
-produit que des filtres, et le serveur les borne avant de répondre.
+The serverless function [`api/ai-search.ts`](./api/ai-search.ts) turns a
+plain-language wish ("un concert gratuit ce week-end") into **structured
+filters**, which are then applied to the real Paris API. The LLM **never
+invents an event**: it only produces filters, and the server clamps them
+before answering.
 
-- **La clé OpenAI reste côté serveur** (variable d’env `OPENAI_API_KEY` sur Vercel),
-  jamais exposée au navigateur — c’est la seule entorse au « front pur », assumée.
-- **Sans clé, l’app fonctionne normalement** : la recherche IA affiche un message
-  « non configuré ». Le déploiement par défaut ne requiert donc aucun secret.
-- Pour l’activer : ajoutez `OPENAI_API_KEY` dans les variables d’environnement Vercel
-  (voir [`.env.example`](./.env.example)). Pour masquer l’UI : `VITE_AI_ENABLED=false`.
+- **The OpenAI key stays on the server** (`OPENAI_API_KEY` environment variable
+  on Vercel) and is never exposed to the browser. This is the one deliberate
+  exception to the "front end only" architecture.
+- **Without a key the app works normally**: the AI search shows a "not
+  configured" message, so the default deployment needs no secret.
+- To enable it, add `OPENAI_API_KEY` to the Vercel environment variables (see
+  [`.env.example`](./.env.example)). To hide the UI, set `VITE_AI_ENABLED=false`.
 
-> En local, `npm run dev` ne sert pas les fonctions `/api` ; utilisez `vercel dev`
-> pour les tester.
+> Locally, `npm run dev` does not serve the `/api` functions; use `vercel dev`
+> to test them.
 
-## ♿ Accessibilité & SEO
+## Accessibility and SEO
 
-- HTML sémantique, primitives Radix (ARIA / focus), navigation clavier, skip-link,
-  contrastes AA, `alt` sur les images, respect de `prefers-reduced-motion`.
-- SEO : limite assumée d’une SPA en rendu client, mitigée par des méta dynamiques
-  (titre / description par page via un hook maison léger), des URLs propres et une
-  structure sémantique. En production réelle, on passerait à du SSG/SSR.
+- Semantic HTML, Radix primitives (ARIA / focus), keyboard navigation, skip
+  link, AA contrast, `alt` text on images, `prefers-reduced-motion` honoured.
+- SEO: the known limit of a client-rendered SPA, mitigated with per-page
+  dynamic meta tags (title / description through a small in-house hook), clean
+  URLs and a semantic structure. A real production version would move to
+  SSG/SSR.
 
-## 📄 Licence & crédits
+## Context
 
-Code sous licence [MIT](./LICENSE).
-Données : [« Que faire à Paris ? »](https://opendata.paris.fr/explore/dataset/que-faire-a-paris-/)
-— Ville de Paris, sous licence **ODbL**.
+Personal project built in a limited time frame. The design decisions are
+documented in [`docs/DEMARCHE.md`](./docs/DEMARCHE.md).
 
-> Les choix de conception sont documentés dans [`docs/DEMARCHE.md`](./docs/DEMARCHE.md).
+## License and credits
+
+Code under the [MIT](./LICENSE) license.
+Data: ["Que faire à Paris ?"](https://opendata.paris.fr/explore/dataset/que-faire-a-paris-/),
+City of Paris, under the **ODbL** license.

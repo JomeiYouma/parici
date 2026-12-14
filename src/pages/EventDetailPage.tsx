@@ -24,9 +24,9 @@ function BackLink() {
   const navigate = useNavigate()
   const location = useLocation()
 
-  // Retour arrière réel : restitue la liste avec ses filtres. Si l'utilisateur
-  // est arrivé directement sur la fiche (lien profond, pas d'historique app),
-  // location.key vaut 'default' → on retombe proprement sur l'accueil.
+  // Real back navigation: restores the list with its filters. When the user
+  // landed directly on the page (deep link, no in-app history), location.key is
+  // 'default', so fall back to the home page.
   const goBack = () => {
     if (location.key !== 'default') navigate(-1)
     else navigate('/')

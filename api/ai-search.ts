@@ -1,16 +1,16 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 
 /*
- * Fonction serverless : traduit une envie en langage naturel en FILTRES de
- * recherche structurés, via un LLM. Le LLM n'invente jamais d'événement — il
- * ne fait que produire des filtres, ensuite appliqués à la vraie API Paris.
+ * Serverless function: turns a natural-language wish into structured search
+ * FILTERS through an LLM. The LLM never invents an event; it only produces
+ * filters, which are then applied to the real Paris API.
  *
- * La clé OpenAI vit UNIQUEMENT ici, côté serveur (variable d'env Vercel
- * OPENAI_API_KEY). Sans clé, on répond `not_configured` : le front dégrade
- * proprement, le déploiement reste fonctionnel sans secret.
+ * The OpenAI key lives ONLY here, on the server (Vercel env variable
+ * OPENAI_API_KEY). Without a key the function answers `not_configured`: the
+ * front end degrades gracefully and the deployment works without any secret.
  */
 
-// Doit rester aligné avec src/features/events/constants.ts (CATEGORIES).
+// Must stay in sync with src/features/events/constants.ts (CATEGORIES).
 const CATEGORIES = [
   'Concert',
   'Festival',
@@ -46,7 +46,7 @@ interface AiFilters {
   arrondissement: number | null
 }
 
-/** Ne jamais faire confiance au LLM : on borne chaque valeur. */
+/** Never trust the LLM: every value is clamped to the domain. */
 function sanitizeFilters(raw: Record<string, unknown>): AiFilters {
   const price =
     raw.price === 'gratuit' || raw.price === 'payant' ? raw.price : 'all'
@@ -75,7 +75,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   const apiKey = process.env.OPENAI_API_KEY
   if (!apiKey) {
-    // Pas de clé configurée : le front affichera un message dédié.
+    // No key configured: the front end shows a dedicated message.
     res.status(200).json({ ok: false, reason: 'not_configured' })
     return
   }

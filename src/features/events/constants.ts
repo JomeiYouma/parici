@@ -1,17 +1,17 @@
-/** Configuration de la source de données et des filtres. */
+/** Data source and filter configuration. */
 
 export const API_BASE =
   'https://opendata.paris.fr/api/explore/v2.1/catalog/datasets/que-faire-a-paris-'
 
 export const RECORDS_ENDPOINT = `${API_BASE}/records`
 
-/** Nombre d'événements par page (grille 1/2/3 colonnes selon le viewport). */
+/** Events per page (1/2/3-column grid depending on the viewport). */
 export const PAGE_SIZE = 12
 
 /**
- * Catégories curées. Les `qfap_tags` de la source sont des chaînes combinées
- * (« Concert;Festival »), peu lisibles en facette brute : on expose donc une
- * liste maîtrisée, filtrée via `qfap_tags like "<label>"`.
+ * Curated categories. The source's `qfap_tags` are combined strings
+ * ("Concert;Festival") that read poorly as a raw facet, so a controlled list is
+ * exposed instead, filtered with `qfap_tags like "<label>"`.
  */
 export const CATEGORIES = [
   'Concert',
@@ -32,7 +32,7 @@ export const CATEGORIES = [
 
 export type Category = (typeof CATEGORIES)[number]
 
-/** Arrondissements parisiens 1–20 pour le filtre lieu. */
+/** Paris arrondissements 1–20 for the location filter. */
 export const ARRONDISSEMENTS = Array.from({ length: 20 }, (_, i) => i + 1)
 
 export const PRICE_OPTIONS = [

@@ -4,8 +4,8 @@ import * as React from 'react'
 import { cn } from '@/shared/lib/utils'
 
 /**
- * Select natif stylé. Choix assumé face à un composant custom : le picker natif
- * offre la meilleure ergonomie tactile sur mobile et une a11y clavier gratuite.
+ * Styled native select. Deliberately chosen over a custom component: the native
+ * picker gives the best touch ergonomics on mobile and free keyboard a11y.
  */
 export const Select = React.forwardRef<
   HTMLSelectElement,

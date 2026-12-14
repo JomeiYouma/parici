@@ -8,13 +8,13 @@ import { useFavoritesStore, useIsFavorite } from './store'
 
 interface FavoriteButtonProps {
   event: DomainEvent
-  /** `floating` = pastille posée sur l'image de la carte. */
+  /** `floating` = round badge placed over the card image. */
   variant?: 'floating' | 'inline'
 }
 
 /**
- * Bouton favori. Le toggle est synchrone (optimistic) : le cœur change d'état
- * instantanément. La micro-animation est désactivée si prefers-reduced-motion.
+ * Favorite button. The toggle is synchronous (optimistic): the heart changes
+ * state instantly. The micro-animation is disabled under prefers-reduced-motion.
  */
 export function FavoriteButton({
   event,

@@ -12,8 +12,8 @@ const RADIAL =
   'radial-gradient(ellipse 60% 55% at 50% 44%, rgba(0,0,0,1) 34%, rgba(0,0,0,0) 78%)'
 
 /**
- * Flou très localisé : adoucit la tour UNIQUEMENT derrière le texte (frosted
- * glass feutré par un masque radial) pour la lisibilité, sans toucher au reste.
+ * Very localised blur: softens the tower ONLY behind the text (frosted glass
+ * feathered by a radial mask) for readability, without touching the rest.
  */
 const BLUR_STYLE = {
   backdropFilter: 'blur(7px)',
@@ -23,9 +23,10 @@ const BLUR_STYLE = {
 } as const
 
 /**
- * Hero plein écran. Une Tour Eiffel (vrai dessin SVG) se disperse au scroll
- * pendant que le texte s'estompe. Contraintes (cf. docs/DEMARCHE.md §4) : on
- * n'anime QUE transform/opacity (composités GPU) ; repli statique si reduce.
+ * Full-screen hero. An Eiffel Tower (real SVG drawing) scatters on scroll while
+ * the text fades out. Constraints (see docs/DEMARCHE.md §4): ONLY
+ * transform/opacity are animated (GPU composited); static fallback when reduced
+ * motion is requested.
  */
 export function Hero() {
   const reduceMotion = useReducedMotion()
@@ -41,8 +42,11 @@ export function Hero() {
   const washY = useTransform(scrollYProgress, [0, 1], ['0%', '-15%'])
 
   return (
-    <section ref={ref} className="relative flex min-h-[92svh] flex-col items-center overflow-hidden">
-      {/* Fond dégradé + halos colorés (plan le plus lointain) */}
+    <section
+      ref={ref}
+      className="relative flex min-h-[92svh] flex-col items-center overflow-hidden"
+    >
+      {/* Gradient background + coloured halos (furthest layer) */}
       <motion.div
         aria-hidden
         style={animated ? { y: washY } : undefined}
@@ -53,7 +57,7 @@ export function Hero() {
         <div className="absolute -left-24 top-1/3 size-72 rounded-full bg-coral/20 blur-3xl" />
       </motion.div>
 
-      {/* Tour Eiffel (plan intermédiaire), ancrée en bas */}
+      {/* Eiffel Tower (middle layer), anchored at the bottom */}
       <div
         aria-hidden
         className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 flex justify-center"
@@ -65,14 +69,18 @@ export function Hero() {
         />
       </div>
 
-      {/* Flou localisé derrière le texte (au-dessus de la tour, sous le texte) */}
+      {/* Localised blur behind the text (above the tower, below the text) */}
       <motion.div
         aria-hidden
-        style={animated ? { ...BLUR_STYLE, y: textY, opacity: textOpacity } : BLUR_STYLE}
+        style={
+          animated
+            ? { ...BLUR_STYLE, y: textY, opacity: textOpacity }
+            : BLUR_STYLE
+        }
         className="pointer-events-none absolute inset-x-0 top-[14vh] mx-auto h-[36vh] w-[min(720px,94vw)] bg-paper/15"
       />
 
-      {/* Plan avant : recherche + titre + sous-titre + CTA */}
+      {/* Front layer: search + title + subtitle + CTA */}
       <motion.div
         style={animated ? { y: textY, opacity: textOpacity } : undefined}
         className="relative z-10 mx-auto w-full max-w-3xl px-4 pt-[13vh] text-center sm:px-6 sm:pt-[15vh]"
@@ -96,7 +104,7 @@ export function Hero() {
           c’est <span className="text-magenta">par ici</span>.
         </motion.h1>
 
-        {/* Deux phrases séparées qui flanquent la tour (gap central libre) */}
+        {/* Two separate sentences flanking the tower (free gap in the middle) */}
         <motion.div
           initial={animated ? { opacity: 0, y: 16 } : false}
           animate={{ opacity: 1, y: 0 }}

@@ -1,6 +1,6 @@
 import { CATEGORIES, type PriceFilter } from '@/features/events/constants'
 
-/** Filtres proposés par l'IA, déjà bornés au domaine. */
+/** Filters suggested by the AI, already clamped to the domain. */
 export interface AiFilters {
   q: string
   category: string
@@ -15,7 +15,7 @@ export type AiSearchResult =
 
 const PRICES: PriceFilter[] = ['all', 'gratuit', 'payant']
 
-/** Défense côté client : on revalide ce que renvoie le serveur. */
+/** Client-side defence: revalidate whatever the server returns. */
 function normalize(raw: Record<string, unknown>): AiFilters {
   const price = PRICES.includes(raw.price as PriceFilter)
     ? (raw.price as PriceFilter)
@@ -33,8 +33,8 @@ function normalize(raw: Record<string, unknown>): AiFilters {
 }
 
 /**
- * Demande au backend de traduire une envie en filtres. Ne lève jamais : tous les
- * cas (non configuré, indispo en local, erreur réseau) sont renvoyés en statut.
+ * Asks the backend to turn a wish into filters. Never throws: every case (not
+ * configured, unavailable locally, network error) is returned as a status.
  */
 export async function requestAiFilters(
   prompt: string,
@@ -47,11 +47,15 @@ export async function requestAiFilters(
       body: JSON.stringify({ prompt }),
     })
   } catch {
-    return { status: 'error', message: 'Impossible de contacter la recherche IA.' }
+    return {
+      status: 'error',
+      message: 'Impossible de contacter la recherche IA.',
+    }
   }
 
-  // 404 = fonction serverless absente (dev local sans `vercel dev`) : du point de
-  // vue utilisateur, l'IA n'est pas opérationnelle → même message que sans clé.
+  // 404 = serverless function missing (local dev without `vercel dev`): from the
+  // user's point of view the AI is not available, so show the same message as
+  // when no key is set.
   if (response.status === 404) {
     return { status: 'not_configured' }
   }
@@ -85,7 +89,7 @@ export async function requestAiFilters(
   }
 }
 
-/** L'IA est masquée si explicitement désactivée (VITE_AI_ENABLED="false"). */
+/** The AI is hidden when explicitly disabled (VITE_AI_ENABLED="false"). */
 export function isAiEnabled(): boolean {
   return import.meta.env.VITE_AI_ENABLED !== 'false'
 }

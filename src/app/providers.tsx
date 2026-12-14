@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 
 import { queryClient } from './queryClient'
 
-/** Fournisseurs globaux : cache serveur (TanStack Query). */
+/** Global providers: server-state cache (TanStack Query). */
 export function AppProviders({ children }: { children: ReactNode }) {
   return (
     <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>

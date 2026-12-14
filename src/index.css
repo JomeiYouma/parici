@@ -1,31 +1,31 @@
 @import 'tailwindcss';
 
 /*
- * Design system « Summer Sorbet ».
- * Chaque couleur a un rôle unique (cf. docs/DEMARCHE.md §3). Ne pas employer
- * une teinte hors de son rôle.
+ * "Summer Sorbet" design system.
+ * Each colour has a single role (see docs/DEMARCHE.md §3). Do not use a hue
+ * outside its role.
  */
 @theme {
   /* Palette */
-  --color-navy: #083d77; /* Texte / ink */
-  --color-paper: #ebebd3; /* Fond de page */
-  --color-magenta: #da4167; /* Accent : CTA, filtre actif, favori */
-  --color-magenta-strong: #c5395c; /* Variante AA pour petit texte sur fond clair */
-  --color-coral: #f78764; /* Secondaire : tags catégorie, survols */
-  --color-gold: #f4d35e; /* Highlight : badge « Gratuit », mises en avant */
+  --color-navy: #083d77; /* Text / ink */
+  --color-paper: #ebebd3; /* Page background */
+  --color-magenta: #da4167; /* Accent: CTA, active filter, favorite */
+  --color-magenta-strong: #c5395c; /* AA variant for small text on a light background */
+  --color-coral: #f78764; /* Secondary: category tags, hovers */
+  --color-gold: #f4d35e; /* Highlight: "Gratuit" badge, featured items */
 
-  /* Surfaces dérivées */
-  --color-surface: #fafaf2; /* Cartes (blanc cassé) */
-  --color-surface-border: #dcdcc2; /* Bordures douces */
-  --color-ink-muted: #5a6e8c; /* Texte secondaire (navy désaturé) */
+  /* Derived surfaces */
+  --color-surface: #fafaf2; /* Cards (off-white) */
+  --color-surface-border: #dcdcc2; /* Soft borders */
+  --color-ink-muted: #5a6e8c; /* Secondary text (desaturated navy) */
 
-  /* Typographie */
+  /* Typography */
   --font-display: 'Fraunces', ui-serif, Georgia, serif;
   --font-sans:
     'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
     sans-serif;
 
-  /* Rayons */
+  /* Radii */
   --radius-card: 12px;
 }
 
@@ -50,14 +50,14 @@
     letter-spacing: -0.01em;
   }
 
-  /* Focus visible cohérent et accessible sur tout l'UI */
+  /* Consistent, accessible visible focus across the whole UI */
   :focus-visible {
     outline: 2px solid var(--color-magenta);
     outline-offset: 2px;
     border-radius: 4px;
   }
 
-  /* Respecte le réglage système : on coupe toute animation non essentielle */
+  /* Honour the system setting: turn off every non-essential animation */
   @media (prefers-reduced-motion: reduce) {
     html {
       scroll-behavior: auto;
@@ -75,7 +75,7 @@
 }
 
 @layer utilities {
-  /* Masque visuel mais accessible aux lecteurs d'écran */
+  /* Visually hidden but available to screen readers */
   .sr-only {
     position: absolute;
     width: 1px;

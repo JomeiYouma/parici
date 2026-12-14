@@ -20,8 +20,8 @@ function sameDay(a: Date, b: Date): boolean {
 }
 
 /**
- * Libellé de dates lisible. Priorité au libellé éditorial de la source
- * (`dateLabel`), sinon reconstruit à partir des dates de début/fin.
+ * Readable date label. Prefers the source's editorial label (`dateLabel`),
+ * otherwise rebuilds one from the start/end dates.
  */
 export function formatEventDate(event: DomainEvent): string | null {
   if (event.dateLabel) return event.dateLabel
@@ -40,7 +40,7 @@ export function formatEventDate(event: DomainEvent): string | null {
   return `Du ${dayYearFormatter.format(dateStart)} au ${dayYearFormatter.format(dateEnd)}`
 }
 
-/** Lieu condensé : « Nom — Paris 4e ». */
+/** Condensed venue: "Name — Paris 4e". */
 export function formatPlace(event: DomainEvent): string | null {
   const { name, city, arrondissement } = event.place
   const locality =

@@ -10,7 +10,7 @@ import { EventCardSkeleton } from './EventCardSkeleton'
 
 interface EventListProps {
   events: DomainEvent[]
-  /** Premier chargement (aucune donnée en cache à afficher). */
+  /** First load (no cached data to show). */
   isPending: boolean
   isError: boolean
   onRetry: () => void

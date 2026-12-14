@@ -4,7 +4,7 @@ import { Link, NavLink } from 'react-router-dom'
 import { useFavoritesCount } from '@/features/favorites/store'
 import { cn } from '@/shared/lib/utils'
 
-/** En-tête collant : marque à gauche, accès favoris à droite. */
+/** Sticky header: brand on the left, favorites link on the right. */
 export function Header() {
   const favoritesCount = useFavoritesCount()
 

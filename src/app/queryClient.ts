@@ -1,6 +1,6 @@
 import { QueryClient } from '@tanstack/react-query'
 
-/** Configuration partagée du cache (stale-while-revalidate, retry maîtrisé). */
+/** Shared cache configuration (stale-while-revalidate, bounded retries). */
 export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {

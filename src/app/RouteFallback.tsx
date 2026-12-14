@@ -1,6 +1,6 @@
 import { Loader2 } from 'lucide-react'
 
-/** Fallback de Suspense pendant le chargement d'une route paresseuse. */
+/** Suspense fallback while a lazy route is loading. */
 export function RouteFallback() {
   return (
     <div
