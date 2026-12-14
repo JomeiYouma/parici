@@ -49,7 +49,8 @@ describe('mapApiEventToDomain', () => {
   it('convertit les <br /> du libellé de date en sauts de ligne', () => {
     const event = mapApiEventToDomain(
       makeApiEvent({
-        date_description: 'Du 29 juin au 3 juillet : <br />lundi<br /> 19h-20h30',
+        date_description:
+          'Du 29 juin au 3 juillet : <br />lundi<br /> 19h-20h30',
       }),
     )
     expect(event?.dateLabel).toBe('Du 29 juin au 3 juillet :\nlundi\n19h-20h30')

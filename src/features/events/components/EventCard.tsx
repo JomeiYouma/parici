@@ -65,7 +65,10 @@ export function EventCard({ event }: { event: DomainEvent }) {
         <div className="mt-auto space-y-1.5 pt-1 text-sm text-ink-muted">
           {dateLabel && (
             <p className="flex items-center gap-2">
-              <CalendarDays className="size-4 shrink-0 text-coral" aria-hidden />
+              <CalendarDays
+                className="size-4 shrink-0 text-coral"
+                aria-hidden
+              />
               <span className="line-clamp-1">{dateLabel}</span>
             </p>
           )}

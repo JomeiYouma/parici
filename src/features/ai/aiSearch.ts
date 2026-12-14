@@ -47,7 +47,10 @@ export async function requestAiFilters(
       body: JSON.stringify({ prompt }),
     })
   } catch {
-    return { status: 'error', message: 'Impossible de contacter la recherche IA.' }
+    return {
+      status: 'error',
+      message: 'Impossible de contacter la recherche IA.',
+    }
   }
 
   // 404 = serverless function missing (local dev without `vercel dev`): from the

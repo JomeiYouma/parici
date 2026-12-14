@@ -19,9 +19,13 @@ export async function httpGetJson<T>(
 ): Promise<T> {
   let response: Response
   try {
-    response = await fetch(url, { signal, headers: { Accept: 'application/json' } })
+    response = await fetch(url, {
+      signal,
+      headers: { Accept: 'application/json' },
+    })
   } catch (cause) {
-    if (cause instanceof DOMException && cause.name === 'AbortError') throw cause
+    if (cause instanceof DOMException && cause.name === 'AbortError')
+      throw cause
     throw new ApiError('Réseau indisponible. Vérifiez votre connexion.')
   }
 

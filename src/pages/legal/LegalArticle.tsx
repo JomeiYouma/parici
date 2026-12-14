@@ -46,7 +46,9 @@ export function LegalSection({
 }) {
   return (
     <section className="space-y-2">
-      <h2 className="font-display text-xl font-semibold text-navy">{heading}</h2>
+      <h2 className="font-display text-xl font-semibold text-navy">
+        {heading}
+      </h2>
       {children}
     </section>
   )

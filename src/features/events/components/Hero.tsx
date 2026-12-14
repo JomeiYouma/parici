@@ -42,7 +42,10 @@ export function Hero() {
   const washY = useTransform(scrollYProgress, [0, 1], ['0%', '-15%'])
 
   return (
-    <section ref={ref} className="relative flex min-h-[92svh] flex-col items-center overflow-hidden">
+    <section
+      ref={ref}
+      className="relative flex min-h-[92svh] flex-col items-center overflow-hidden"
+    >
       {/* Gradient background + coloured halos (furthest layer) */}
       <motion.div
         aria-hidden
@@ -69,7 +72,11 @@ export function Hero() {
       {/* Localised blur behind the text (above the tower, below the text) */}
       <motion.div
         aria-hidden
-        style={animated ? { ...BLUR_STYLE, y: textY, opacity: textOpacity } : BLUR_STYLE}
+        style={
+          animated
+            ? { ...BLUR_STYLE, y: textY, opacity: textOpacity }
+            : BLUR_STYLE
+        }
         className="pointer-events-none absolute inset-x-0 top-[14vh] mx-auto h-[36vh] w-[min(720px,94vw)] bg-paper/15"
       />
 
