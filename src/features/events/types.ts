@@ -1,10 +1,10 @@
 /**
- * Frontière de typage entre la source open data et le domaine applicatif.
+ * Typing boundary between the open data source and the app domain.
  *
- * `ApiEvent` ne décrit QUE les champs réellement consommés de l'API
- * « Que faire à Paris ? » (Opendatasoft Explore v2.1). Tous les champs sont
- * potentiellement nuls : l'open data est hétérogène. Le `mapper` est le seul
- * endroit autorisé à connaître cette forme (anti-corruption layer, cf. §3).
+ * `ApiEvent` describes ONLY the fields actually used from the "Que faire à
+ * Paris ?" API (Opendatasoft Explore v2.1). Every field may be null: the open
+ * data is heterogeneous. The `mapper` is the only place allowed to know this
+ * shape (anti-corruption layer, see docs/DEMARCHE.md §1).
  */
 export interface ApiEvent {
   id: string | null
@@ -35,26 +35,26 @@ export interface ApiRecordsResponse {
   results: ApiEvent[]
 }
 
-/** Coordonnées géographiques valides (le 0,0 de l'open data est écarté). */
+/** Valid geographic coordinates (the open data's 0,0 is discarded). */
 export interface GeoPoint {
   lat: number
   lon: number
 }
 
-/** Modèle de domaine : la SEULE forme que connaissent les composants. */
+/** Domain model: the ONLY shape the components know about. */
 export interface DomainEvent {
   id: string
   title: string
-  /** Résumé court, texte brut (HTML retiré). */
+  /** Short summary, plain text (HTML stripped). */
   summary: string
-  /** Description longue, texte brut (HTML retiré). */
+  /** Long description, plain text (HTML stripped). */
   description: string
-  /** URL de la fiche officielle Paris.fr. */
+  /** URL of the official Paris.fr page. */
   sourceUrl: string | null
   image: { url: string; alt: string } | null
   dateStart: Date | null
   dateEnd: Date | null
-  /** Libellé de dates fourni par la source, ex. « Du 1er au 5 juin ». */
+  /** Date label provided by the source, e.g. "Du 1er au 5 juin". */
   dateLabel: string | null
   isFree: boolean
   priceLabel: string | null
@@ -64,7 +64,7 @@ export interface DomainEvent {
     street: string | null
     zipcode: string | null
     city: string | null
-    /** Arrondissement parisien (1–20) si déductible du code postal. */
+    /** Paris arrondissement (1–20) when it can be derived from the postcode. */
     arrondissement: number | null
   }
   geo: GeoPoint | null

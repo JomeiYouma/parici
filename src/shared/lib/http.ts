@@ -1,4 +1,4 @@
-/** Erreur réseau/HTTP normalisée, exploitable par l'UI (états error + retry). */
+/** Normalised network/HTTP error the UI can use (error state + retry). */
 export class ApiError extends Error {
   constructor(
     message: string,
@@ -10,8 +10,8 @@ export class ApiError extends Error {
 }
 
 /**
- * GET JSON typé, avec gestion d'erreur homogène.
- * On ne renvoie jamais une réponse brute non vérifiée à l'appelant.
+ * Typed JSON GET with uniform error handling.
+ * Never hands an unchecked raw response back to the caller.
  */
 export async function httpGetJson<T>(
   url: string,

@@ -26,8 +26,8 @@ function DialogOverlay({
 }
 
 /**
- * Contenu de dialogue. `side="bottom"` rend une feuille (sheet) ancrée en bas,
- * idéale pour les filtres sur mobile ; `side="center"` une modale classique.
+ * Dialog content. `side="bottom"` renders a sheet anchored to the bottom, ideal
+ * for filters on mobile; `side="center"` renders a classic modal.
  */
 export function DialogContent({
   className,

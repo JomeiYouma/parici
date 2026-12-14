@@ -32,7 +32,7 @@ function useFilters(): [EventFilters, (patch: Partial<EventFilters>) => void] {
   return [filters, update]
 }
 
-/** Segmented control tarif. Actif = magenta foncé (AA sur petit texte). */
+/** Price segmented control. Active = dark magenta (AA on small text). */
 function PriceSegment({
   value,
   onChange,
@@ -69,7 +69,7 @@ function PriceSegment({
   )
 }
 
-/** Contrôles de filtre, réutilisés en ligne (desktop) et en sheet (mobile). */
+/** Filter controls, reused inline (desktop) and in a sheet (mobile). */
 function FilterControls({
   filters,
   update,
@@ -147,7 +147,7 @@ export function FilterBar() {
 
   return (
     <>
-      {/* Desktop : barre inline */}
+      {/* Desktop: inline bar */}
       <div className="hidden items-center gap-3 sm:flex">
         <FilterControls filters={filters} update={update} orientation="row" />
         {active && (
@@ -157,7 +157,7 @@ export function FilterBar() {
         )}
       </div>
 
-      {/* Mobile : déclencheur + bottom sheet */}
+      {/* Mobile: trigger + bottom sheet */}
       <div className="sm:hidden">
         <Dialog>
           <DialogTrigger asChild>

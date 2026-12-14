@@ -9,7 +9,7 @@ const SITE_NAME = 'Parici ?'
 const DEFAULT_DESCRIPTION =
   'Trouvez facilement concerts, expositions, spectacles et sorties à Paris.'
 
-/** Crée ou met à jour une balise meta dans le <head>. */
+/** Creates or updates a meta tag in the <head>. */
 function setMeta(attr: 'name' | 'property', key: string, content: string) {
   let el = document.head.querySelector<HTMLMetaElement>(
     `meta[${attr}="${key}"]`,
@@ -23,8 +23,9 @@ function setMeta(attr: 'name' | 'property', key: string, content: string) {
 }
 
 /**
- * Méta dynamiques par page (mitigation SEO d'une SPA, cf. §8). Hook maison léger,
- * sans dépendance : chaque page écrase le titre et la description courante.
+ * Per-page dynamic meta tags (SEO mitigation for a SPA, see docs/DEMARCHE.md §8).
+ * Lightweight in-house hook with no dependency: each page overrides the current
+ * title and description.
  */
 export function Seo({ title, description = DEFAULT_DESCRIPTION }: SeoProps) {
   const fullTitle = `${title} — ${SITE_NAME}`

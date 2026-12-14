@@ -10,7 +10,7 @@ export default defineConfig({
   build: {
     rollupOptions: {
       output: {
-        // Découpe les dépendances en chunks vendor stables (cache long).
+        // Split dependencies into stable vendor chunks (long-term caching).
         manualChunks: {
           react: ['react', 'react-dom', 'react-router-dom'],
           query: ['@tanstack/react-query'],

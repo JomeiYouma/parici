@@ -6,7 +6,7 @@ import { HomePage } from '@/pages/HomePage'
 import { Layout } from './Layout'
 import { RouteFallback } from './RouteFallback'
 
-// Routes secondaires chargées à la demande (bundle initial allégé).
+// Secondary routes are loaded on demand (smaller initial bundle).
 const EventDetailPage = lazy(() =>
   import('@/pages/EventDetailPage').then((m) => ({
     default: m.EventDetailPage,

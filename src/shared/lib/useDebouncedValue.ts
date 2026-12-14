@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-/** Renvoie `value` après `delay` ms sans changement (anti-rebond saisie). */
+/** Returns `value` once it has not changed for `delay` ms (input debounce). */
 export function useDebouncedValue<T>(value: T, delay = 300): T {
   const [debounced, setDebounced] = useState(value)
 

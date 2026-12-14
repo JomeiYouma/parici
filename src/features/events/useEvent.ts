@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 
 import { fetchEventById } from './api'
 
-/** Charge un événement unique (page détail `/event/:id`). */
+/** Loads a single event (detail page `/event/:id`). */
 export function useEvent(id: string | undefined) {
   return useQuery({
     queryKey: ['event', id],

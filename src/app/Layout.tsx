@@ -3,7 +3,7 @@ import { Outlet, ScrollRestoration } from 'react-router-dom'
 import { Footer } from './Footer'
 import { Header } from './Header'
 
-/** Coquille commune à toutes les routes. */
+/** Shell shared by every route. */
 export function Layout() {
   return (
     <div className="flex min-h-dvh flex-col">
@@ -19,9 +19,9 @@ export function Layout() {
       </main>
       <Footer />
       {/*
-        Indexe la position de scroll par pathname : changer un filtre (même
-        route, seuls les searchParams varient) ne fait plus remonter en haut.
-        Un changement de route réel (ex. /event/:id) garde son scroll propre.
+        Key the scroll position by pathname: changing a filter (same route,
+        only the searchParams change) no longer jumps back to the top. A real
+        route change (e.g. /event/:id) keeps its own scroll position.
       */}
       <ScrollRestoration getKey={(location) => location.pathname} />
     </div>

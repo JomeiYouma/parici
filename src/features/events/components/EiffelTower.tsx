@@ -3,14 +3,15 @@ import { motion, useTransform, type MotionValue } from 'motion/react'
 import { EIFFEL_ART, EIFFEL_TRANSFORM, EIFFEL_VIEWBOX } from './eiffelArt'
 
 /**
- * Tour Eiffel (vrai dessin SVG importé) en « vue éclatée ». Le dessin est défini
- * une fois puis découpé en bandes horizontales (clipPath). Au scroll, la tour
- * tient d'abord sa forme, puis ses bandes fuient vers l'extérieur ET vers le bas
- * en suivant des trajectoires courbes (translation latérale + chute façon
- * gravité + rotation autour du cœur de la tour), avant de s'estomper.
+ * Eiffel Tower (real imported SVG drawing) as an "exploded view". The drawing is
+ * defined once, then cut into horizontal bands (clipPath). On scroll, the tower
+ * first holds its shape, then its bands fly outwards AND downwards along curved
+ * paths (sideways translation + gravity-like fall + rotation around the core of
+ * the tower) before fading out.
  *
- * Le haut de la tour est atténué en permanence (masque dégradé) pour garder le
- * titre lisible. On n'anime que transform/opacity (GPU) ; repli statique si reduce.
+ * The top of the tower is always dimmed (gradient mask) to keep the title
+ * readable. Only transform/opacity are animated (GPU); static fallback when
+ * reduced motion is requested.
  */
 
 const NAVY = '#083d77'
@@ -19,16 +20,16 @@ interface Band {
   id: number
   y0: number
   y1: number
-  /** Décalage latéral final (alterné = dispersion vers l'extérieur). */
+  /** Final sideways offset (alternating sign = spread outwards). */
   dx: number
-  /** Chute finale (vers le bas, plus forte pour les bandes basses). */
+  /** Final fall (downwards, larger for the lower bands). */
   dy: number
-  /** Rotation finale (tumbling autour du cœur de la tour). */
+  /** Final rotation (tumbling around the core of the tower). */
   rot: number
 }
 
-// viewBox ≈ 0 0 567 759. Les bandes partent vers des côtés opposés, et plus bas
-// à mesure qu'on descend → effet d'effondrement courbe et aéré.
+// viewBox ≈ 0 0 567 759. Bands leave towards opposite sides, and fall further
+// the lower they are, giving a curved, airy collapse.
 const BANDS: Band[] = [
   { id: 0, y0: 0, y1: 150, dx: -150, dy: 70, rot: -12 },
   { id: 1, y0: 150, y1: 320, dx: 200, dy: 110, rot: 12 },
@@ -46,12 +47,12 @@ function BandSlice({
   progress: MotionValue<number>
   reduce: boolean
 }) {
-  // Courbe : départ latéral quasi linéaire, chute « gravité » (lente puis rapide)
-  // → la combinaison dessine une parabole. La rotation ajoute le tumbling.
+  // Curve: near-linear sideways start, "gravity" fall (slow then fast), which
+  // together draw a parabola. The rotation adds the tumbling.
   const x = useTransform(progress, [0, 0.55, 1], [0, band.dx * 0.4, band.dx])
   const y = useTransform(progress, [0, 0.55, 1], [0, band.dy * 0.12, band.dy])
   const rotate = useTransform(progress, [0, 1], [0, band.rot])
-  // Visible longtemps (jusqu'à 70 %), puis fondu complet avant la section suivante.
+  // Stays visible for a long time (up to 70%), then fully fades before the next section.
   const opacity = useTransform(progress, [0, 0.7, 1], [1, 1, 0])
 
   return (
@@ -95,8 +96,8 @@ export function EiffelTower({
       style={{ overflow: 'visible' }}
     >
       <defs>
-        {/* Fondu du haut baké dans le dessin (indépendant des transforms) :
-            le sommet reste atténué pour la lisibilité du titre. */}
+        {/* Top fade baked into the drawing (independent of the transforms):
+            the summit stays dimmed so the title remains readable. */}
         <linearGradient id="eiffel-fade" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#000" />
           <stop offset="0.14" stopColor="#1f1f1f" />
@@ -107,7 +108,7 @@ export function EiffelTower({
           <rect x="0" y="0" width="1" height="1" fill="url(#eiffel-fade)" />
         </mask>
 
-        {/* Le dessin, défini une fois et réutilisé par chaque bande. */}
+        {/* The drawing, defined once and reused by every band. */}
         <g
           id="eiffel-art"
           transform={EIFFEL_TRANSFORM}

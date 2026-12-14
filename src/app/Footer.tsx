@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 
-/** Pied de page : crédit de la source open data + liens légaux. */
+/** Footer: open data source credit + legal links. */
 export function Footer() {
   return (
     <footer className="mt-16 border-t border-surface-border/70 bg-paper">

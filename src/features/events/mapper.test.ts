@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { mapApiEventToDomain } from './mapper'
 import type { ApiEvent } from './types'
 
-/** Fixture minimale valide, surchargée au besoin dans chaque test. */
+/** Minimal valid fixture, overridden as needed in each test. */
 function makeApiEvent(overrides: Partial<ApiEvent> = {}): ApiEvent {
   return {
     id: '42',

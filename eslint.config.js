@@ -6,7 +6,7 @@ import tseslint from 'typescript-eslint'
 
 export default tseslint.config(
   { ignores: ['dist', 'coverage'] },
-  // Fonctions serverless (/api) : environnement Node, pas navigateur.
+  // Serverless functions (/api): Node environment, not the browser.
   {
     files: ['api/**/*.ts'],
     languageOptions: { globals: globals.node },

@@ -1,6 +1,6 @@
 import { Skeleton } from '@/shared/ui/skeleton'
 
-/** Squelette de carte, calé sur la structure d'`EventCard` (anti-CLS). */
+/** Card skeleton matching the structure of `EventCard` (avoids layout shift). */
 export function EventCardSkeleton() {
   return (
     <div className="flex h-full flex-col overflow-hidden rounded-[var(--radius-card)] border border-surface-border bg-surface">

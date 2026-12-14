@@ -5,11 +5,11 @@ import * as React from 'react'
 import { cn } from '@/shared/lib/utils'
 
 /**
- * Bouton du design system.
- * Rôles couleur respectés (cf. docs/DEMARCHE.md §3) :
- * - `primary` : magenta = CTA / action principale (gros texte → blanc OK).
- * - `gold` / `coral` : highlight → toujours texte navy, jamais blanc.
- * Hauteur min. 44px sur les tailles tactiles pour le confort mobile.
+ * Design system button.
+ * Follows the colour roles (see docs/DEMARCHE.md §3):
+ * - `primary`: magenta = CTA / main action (large text, so white is fine).
+ * - `gold` / `coral`: highlight, always navy text, never white.
+ * Touch sizes are at least 44px tall for mobile comfort.
  */
 const buttonVariants = cva(
   'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full font-medium transition-[transform,background-color,box-shadow] duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] [&_svg]:size-4 [&_svg]:shrink-0',

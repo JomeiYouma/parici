@@ -1,6 +1,6 @@
-/* Dessin de la Tour Eiffel (vue éclatée du hero).
- * Source : SVG importé (domaine public / CC), réembarqué en un seul tracé groupé.
- * Injecté via dangerouslySetInnerHTML pour éviter la conversion attribut par attribut. */
+/* Eiffel Tower drawing (exploded view in the hero).
+ * Source: imported SVG (public domain / CC), re-embedded as a single grouped path.
+ * Injected through dangerouslySetInnerHTML to avoid converting it attribute by attribute. */
 
 export const EIFFEL_VIEWBOX = "0 0 567.23 758.923"
 export const EIFFEL_TRANSFORM = "translate(-7.7598 2.6683)"

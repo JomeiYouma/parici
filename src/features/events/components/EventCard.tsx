@@ -7,7 +7,7 @@ import { Badge } from '@/shared/ui/badge'
 import { formatEventDate, formatPlace } from '../format'
 import type { DomainEvent } from '../types'
 
-/** Carte d'événement de la grille. Toute la surface est cliquable. */
+/** Event card in the grid. The whole surface is clickable. */
 export function EventCard({ event }: { event: DomainEvent }) {
   const dateLabel = formatEventDate(event)
   const place = formatPlace(event)
@@ -30,7 +30,7 @@ export function EventCard({ event }: { event: DomainEvent }) {
           </div>
         )}
 
-        {/* z-10 pour passer au-dessus de l'overlay de lien du titre */}
+        {/* z-10 to sit above the title link overlay */}
         <div className="absolute right-3 top-3 z-10">
           <FavoriteButton event={event} />
         </div>

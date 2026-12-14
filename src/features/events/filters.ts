@@ -1,8 +1,8 @@
 import { CATEGORIES, type PriceFilter } from './constants'
 
 /**
- * État de recherche/filtre du domaine. L'URL (`searchParams`) en est l'unique
- * source de vérité (cf. §4) : ces fonctions traduisent dans les deux sens.
+ * Domain search/filter state. The URL (`searchParams`) is its single source of
+ * truth (see docs/DEMARCHE.md §2): these functions convert in both directions.
  */
 export interface EventFilters {
   q: string
@@ -22,7 +22,7 @@ export const DEFAULT_FILTERS: EventFilters = {
 
 const PRICE_VALUES: PriceFilter[] = ['all', 'gratuit', 'payant']
 
-/** URLSearchParams → EventFilters, en validant chaque valeur. */
+/** URLSearchParams → EventFilters, validating every value. */
 export function parseFilters(params: URLSearchParams): EventFilters {
   const rawCategory = params.get('category') ?? ''
   const rawPrice = params.get('price') ?? 'all'
@@ -44,9 +44,9 @@ export function parseFilters(params: URLSearchParams): EventFilters {
 }
 
 /**
- * Applique un patch de filtres sur des params existants et renvoie de NOUVEAUX
- * params. Toute modification d'un filtre (hors page) réinitialise la page à 1.
- * Les valeurs par défaut sont retirées de l'URL pour la garder propre.
+ * Applies a filter patch to existing params and returns NEW params. Changing any
+ * filter (other than the page) resets the page to 1. Default values are removed
+ * from the URL to keep it clean.
  */
 export function applyFilters(
   current: URLSearchParams,
@@ -78,7 +78,7 @@ export function applyFilters(
   return next
 }
 
-/** Vrai si au moins un filtre (hors texte/page) est actif. */
+/** True when at least one filter (other than text/page) is active. */
 export function hasActiveFilters(filters: EventFilters): boolean {
   return (
     filters.category !== '' ||

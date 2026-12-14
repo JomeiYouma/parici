@@ -5,7 +5,7 @@ import type { EventFilters } from './filters'
 import { mapApiEventToDomain } from './mapper'
 import type { ApiRecordsResponse, DomainEvent } from './types'
 
-/** Champs réellement consommés — on ne télécharge que le nécessaire. */
+/** Fields actually used: only what is needed is downloaded. */
 const SELECT_FIELDS = [
   'id',
   'url',
@@ -30,12 +30,12 @@ const SELECT_FIELDS = [
   'deaf',
 ].join(', ')
 
-/** Échappe une valeur texte destinée à une chaîne ODSQL entre guillemets. */
+/** Escapes a text value meant for a quoted ODSQL string. */
 function quote(value: string): string {
   return value.replace(/["\\]/g, ' ').trim()
 }
 
-/** Construit la clause ODSQL `where` à partir des filtres du domaine. */
+/** Builds the ODSQL `where` clause from the domain filters. */
 export function buildWhereClause(filters: EventFilters): string | null {
   const clauses: string[] = []
 
@@ -70,7 +70,7 @@ export interface EventsPage {
   pageCount: number
 }
 
-/** Liste paginée d'événements correspondant aux filtres. */
+/** Paginated list of events matching the filters. */
 export async function fetchEvents(
   filters: EventFilters,
   signal?: AbortSignal,
@@ -101,7 +101,7 @@ export async function fetchEvents(
   }
 }
 
-/** Récupère un événement par son identifiant (page détail). */
+/** Fetches one event by id (detail page). */
 export async function fetchEventById(
   id: string,
   signal?: AbortSignal,

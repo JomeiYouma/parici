@@ -5,8 +5,8 @@ import type { DomainEvent } from '@/features/events/types'
 import { stripHtml } from '@/shared/lib/stripHtml'
 
 /**
- * Instantané léger d'un événement mis en favori. On stocke juste de quoi rendre
- * la liste des favoris hors-ligne, sans dépendre d'un nouvel appel réseau.
+ * Lightweight snapshot of a favorited event. Stores just enough to render the
+ * favorites list offline, without another network call.
  */
 export interface FavoriteEvent {
   id: string
@@ -40,8 +40,9 @@ function toSnapshot(event: DomainEvent, addedAt: number): FavoriteEvent {
 }
 
 /**
- * Store des favoris persisté en localStorage. Le toggle est synchrone : le cœur
- * de l'UI réagit immédiatement (optimistic update), sans appel réseau (cf. §4).
+ * Favorites store persisted in localStorage. The toggle is synchronous: the
+ * heart in the UI reacts immediately (optimistic update), with no network call
+ * (see docs/DEMARCHE.md §2).
  */
 export const useFavoritesStore = create<FavoritesState>()(
   persist(
@@ -53,7 +54,7 @@ export const useFavoritesStore = create<FavoritesState>()(
           if (next[event.id]) {
             delete next[event.id]
           } else {
-            // Date.now() est volontairement appelé ici (effet utilisateur réel).
+            // Date.now() is called here on purpose (real user action).
             next[event.id] = toSnapshot(event, Date.now())
           }
           return { items: next }
@@ -70,8 +71,8 @@ export const useFavoritesStore = create<FavoritesState>()(
     {
       name: 'parici:favorites',
       version: 2,
-      // Les favoris d'avant le nettoyage HTML peuvent contenir des balises
-      // (ex. « <br /> » dans le libellé de date) : on les assainit au chargement.
+      // Favorites saved before HTML stripping existed may contain tags
+      // (e.g. "<br />" in the date label): sanitise them on load.
       migrate: (persisted, version) => {
         const state = (persisted ?? {}) as {
           items?: Record<string, FavoriteEvent>
@@ -93,12 +94,12 @@ export const useFavoritesStore = create<FavoritesState>()(
   ),
 )
 
-/** Sélecteur ciblé : ne re-rend que si CE favori change (perf). */
+/** Targeted selector: re-renders only when THIS favorite changes (perf). */
 export function useIsFavorite(id: string): boolean {
   return useFavoritesStore((state) => Boolean(state.items[id]))
 }
 
-/** Nombre total de favoris (badge header). */
+/** Total number of favorites (header badge). */
 export function useFavoritesCount(): number {
   return useFavoritesStore((state) => Object.keys(state.items).length)
 }

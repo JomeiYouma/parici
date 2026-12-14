@@ -4,7 +4,7 @@ import { useSearchParams } from 'react-router-dom'
 import { fetchEvents } from './api'
 import { parseFilters, type EventFilters } from './filters'
 
-/** Clé de cache stable : sérialise les filtres dans un ordre déterministe. */
+/** Stable cache key: serialises the filters in a deterministic order. */
 export function eventsQueryKey(filters: EventFilters) {
   return [
     'events',
@@ -19,10 +19,10 @@ export function eventsQueryKey(filters: EventFilters) {
 }
 
 /**
- * Source de vérité = URL. Le hook lit les `searchParams`, en dérive les filtres
- * et la clé de cache, puis délègue le fetch/cache/retry à TanStack Query.
- * `keepPreviousData` évite le clignotement de la liste lors d'un changement de
- * page ou de filtre (transition douce).
+ * Source of truth = URL. The hook reads the `searchParams`, derives the filters
+ * and the cache key from them, then delegates fetch/cache/retry to TanStack
+ * Query. `keepPreviousData` keeps the list from flickering when the page or a
+ * filter changes (smooth transition).
  */
 export function useEvents() {
   const [searchParams] = useSearchParams()

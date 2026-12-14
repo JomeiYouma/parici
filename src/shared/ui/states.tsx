@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 
 import { Button } from './button'
 
-/** Conteneur centré commun aux états vides / erreur. */
+/** Centred container shared by the empty / error states. */
 function StateShell({
   icon,
   title,
@@ -24,7 +24,7 @@ function StateShell({
   )
 }
 
-/** État d'erreur avec action de réessai. */
+/** Error state with a retry action. */
 export function ErrorState({ onRetry }: { onRetry: () => void }) {
   return (
     <StateShell
@@ -39,7 +39,7 @@ export function ErrorState({ onRetry }: { onRetry: () => void }) {
   )
 }
 
-/** État vide (aucun résultat). */
+/** Empty state (no results). */
 export function EmptyState({
   title = 'Aucun événement trouvé',
   description = 'Essayez d’élargir votre recherche ou de retirer un filtre.',

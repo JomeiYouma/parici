@@ -2,7 +2,7 @@ import { stripHtml } from '@/shared/lib/stripHtml'
 
 import type { ApiEvent, DomainEvent, GeoPoint } from './types'
 
-/** Déduit l'arrondissement (1–20) d'un code postal parisien (75001–75020). */
+/** Derives the arrondissement (1–20) from a Paris postcode (75001–75020). */
 function arrondissementFromZipcode(zipcode: string | null): number | null {
   if (!zipcode) return null
   const match = /^75(\d{3})$/.exec(zipcode)
@@ -11,7 +11,7 @@ function arrondissementFromZipcode(zipcode: string | null): number | null {
   return n >= 1 && n <= 20 ? n : null
 }
 
-/** Coordonnées valides uniquement (l'open data utilise 0,0 comme « vide »). */
+/** Valid coordinates only (the open data uses 0,0 as "empty"). */
 function toGeoPoint(latLon: ApiEvent['lat_lon']): GeoPoint | null {
   if (!latLon) return null
   const { lat, lon } = latLon
@@ -26,7 +26,7 @@ function parseDate(value: string | null): Date | null {
   return Number.isNaN(date.getTime()) ? null : date
 }
 
-/** Découpe les tags combinés « Concert;Festival » en liste propre, dédupliquée. */
+/** Splits combined tags "Concert;Festival" into a clean, deduplicated list. */
 function parseCategories(tags: string | null): string[] {
   if (!tags) return []
   return [
@@ -40,9 +40,9 @@ function parseCategories(tags: string | null): string[] {
 }
 
 /**
- * Cœur de l'anti-corruption layer : `ApiEvent` → `DomainEvent`.
- * Renvoie `null` si l'enregistrement est inexploitable (sans id ou titre),
- * afin que l'appelant puisse le filtrer proprement.
+ * Core of the anti-corruption layer: `ApiEvent` → `DomainEvent`.
+ * Returns `null` when the record is unusable (no id or title) so the caller can
+ * filter it out cleanly.
  */
 export function mapApiEventToDomain(api: ApiEvent): DomainEvent | null {
   if (!api.id || !api.title) return null

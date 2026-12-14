@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Parici — trouver facilement des événements culturels et ludiques à Paris.",
+  "description": "Parici: easily find cultural and fun events in Paris.",
   "engines": {
     "node": ">=20"
   },

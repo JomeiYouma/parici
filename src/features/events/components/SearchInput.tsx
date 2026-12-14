@@ -7,11 +7,11 @@ import { useDebouncedValue } from '@/shared/lib/useDebouncedValue'
 import { applyFilters } from '../filters'
 
 /**
- * Champ de recherche. Saisie locale → debounce 300 ms → `setSearchParams`
- * (replace, pour ne pas polluer l'historique à chaque frappe). L'URL reste la
- * source de vérité ; le champ se resynchronise UNIQUEMENT si l'URL change de
- * l'extérieur (reset, lien partagé) — jamais en réponse à notre propre écriture,
- * sinon une frappe arrivée pendant un rafraîchissement serait écrasée.
+ * Search field. Local input → 300 ms debounce → `setSearchParams` (replace, so
+ * the history is not polluted on every keystroke). The URL stays the source of
+ * truth; the field resyncs ONLY when the URL changes from outside (reset, shared
+ * link), never in response to its own write, otherwise a keystroke typed during
+ * a refresh would be overwritten.
  */
 export function SearchInput() {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -19,11 +19,11 @@ export function SearchInput() {
   const [value, setValue] = useState(urlQuery)
   const debounced = useDebouncedValue(value, 300)
 
-  // Dernière valeur que CE champ a synchronisée avec l'URL : sert à distinguer
-  // nos propres mises à jour d'un changement d'URL venu d'ailleurs.
+  // Last value THIS field synced to the URL: tells our own updates apart from a
+  // URL change coming from elsewhere.
   const lastSynced = useRef(urlQuery)
 
-  // Pousse la valeur debouncée vers l'URL quand elle diffère de la dernière sync.
+  // Push the debounced value to the URL when it differs from the last sync.
   useEffect(() => {
     if (debounced === lastSynced.current) return
     lastSynced.current = debounced
@@ -32,8 +32,8 @@ export function SearchInput() {
     })
   }, [debounced, setSearchParams])
 
-  // N'adopte la valeur de l'URL que si elle est externe (≠ ce qu'on a poussé).
-  // Évite d'effacer une saisie en cours pendant que la liste se rafraîchit.
+  // Only adopt the URL value when it is external (≠ what we pushed). Avoids
+  // wiping out typing in progress while the list refreshes.
   useEffect(() => {
     if (urlQuery !== lastSynced.current) {
       lastSynced.current = urlQuery

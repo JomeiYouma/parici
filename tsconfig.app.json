@@ -22,7 +22,7 @@
     "noUncheckedSideEffectImports": true,
     "noUncheckedIndexedAccess": true,
 
-    /* Path aliases (résolus relativement à ce tsconfig) */
+    /* Path aliases (resolved relative to this tsconfig) */
     "paths": {
       "@/*": ["./src/*"]
     },
